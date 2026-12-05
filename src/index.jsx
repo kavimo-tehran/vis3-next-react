@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 
-const Vis3 = ({ domainName, ID, autoplay, size, onLoad }) => {
+const Vis3 = ({ domainName, ID, url, autoplay, size, onLoad }) => {
   // Set after mount, not during render: a render-time id differs between the server HTML
   // and hydration, React keeps the server's, and the embed would never find its div.
   const [containerID, setContainerID] = useState('')
@@ -11,6 +11,10 @@ const Vis3 = ({ domainName, ID, autoplay, size, onLoad }) => {
   // A ref, so an inline onLoad does not rebuild the player on every parent render
   const onLoadRef = useRef(onLoad)
   onLoadRef.current = onLoad
+
+  // A signed link from the API (often one-time) replaces the address built from domainName and ID.
+  // The effect depends on this string alone, so a new domainName or ID does not reload a used link.
+  const embedURL = url || `https://${domainName || ''}/${ID || ''}/embed`
 
   useEffect(() => {
     if (!containerID) return
@@ -31,7 +35,8 @@ const Vis3 = ({ domainName, ID, autoplay, size, onLoad }) => {
 
     const script = document.createElement('script')
     script.async = true
-    script.src = `https://${domainName || ''}/${ID || ''}/embed?container=${containerID}&callback=${callback}${autoplay ? '&autoplay=true' : ''}${size ? `&size=${size}` : ''}`
+    const query = `container=${containerID}&callback=${callback}${autoplay ? '&autoplay=true' : ''}${size ? `&size=${size}` : ''}`
+    script.src = `${embedURL}${embedURL.includes('?') ? '&' : '?'}${query}`
     document.body.appendChild(script)
 
     return () => {
@@ -42,7 +47,7 @@ const Vis3 = ({ domainName, ID, autoplay, size, onLoad }) => {
       api.actions.Destroy?.()
       delete window[callback]
     }
-  }, [containerID, domainName, ID, autoplay, size])
+  }, [containerID, embedURL, autoplay, size])
 
   return <div id={containerID}></div>
 }
