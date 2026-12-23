@@ -3,6 +3,7 @@
 Put the Kavimo Vis3 video player in a React or Next.js app with a single component.
 
 - React 16, 17 and 18, and Next.js (App Router and Pages Router)
+- Plays videos and live streams, with the live's chat
 - Safe with server-side rendering
 - Plays signed, one-time links from the Kavimo API
 - Cleans up after itself: when the component unmounts, the player stops downloading and is removed
@@ -28,7 +29,7 @@ export default function App() {
 ```
 
 - `domainName` is your Kavimo stream domain, without `https://`
-- `ID` is the ID of the video
+- `ID` is the ID of the video. For a live, add `live`: see [Live stream](#live-stream)
 
 To play a signed, one-time link from the API instead, see [One-time link from the API](#one-time-link-from-the-api).
 
@@ -100,6 +101,33 @@ export default function Home() {
 ```
 
 Browsers may block autoplay with sound until the viewer has interacted with the page.
+
+### Live stream
+
+Add `live` when `ID` is the ID of a live:
+
+```jsx
+<Vis3 domainName="stream.domain.com" ID="xxxxxxxxxxxx" live />
+```
+
+The player shows when the live starts, plays by itself once it is on air, and carries its chat. A few things differ from a video:
+
+- `autoplay` has no effect: a live always plays by itself.
+- `get.Duration()` returns `undefined`.
+- `Seek`, `Forward` and `Rewind` work only when the live has DVR.
+- Don't rely on `OnEnded` for the end of the broadcast.
+
+The chat asks viewers for a name. If the viewer is signed in to your site, name them in `onLoad` and the chat asks nothing:
+
+```jsx
+const handleLoad = (media) => {
+  media.api.SetViewer({ id: user.id, name: user.name })
+}
+
+<Vis3 domainName="stream.domain.com" ID="xxxxxxxxxxxx" live onLoad={handleLoad} />
+```
+
+To play a live by a signed link, pass it to `url`, without `live`: see [One-time link from the API](#one-time-link-from-the-api).
 
 ### Player size
 
@@ -307,6 +335,7 @@ const handleLoad = (media) => {
 | ------------ | -------- | ------------ | ------------------------------------------------------------ |
 | `domainName` | string   | Unless `url` | Your stream domain, e.g. `stream.domain.com`                 |
 | `ID`         | string   | Unless `url` | The video ID. Change it to show another video                |
+| `live`       | boolean  | No           | Set it when `ID` is the ID of a live. Not needed with `url`. See [Live stream](#live-stream) |
 | `url`        | string   | No           | An embed address to load instead of the one built from `domainName` and `ID`, usually a signed link from the API (`script.src`). It may carry its own parameters, such as `drmtext_options`. See [One-time link from the API](#one-time-link-from-the-api) |
 | `onLoad`     | function | No           | Called once the player is ready, with the `media` object     |
 | `autoplay`   | boolean  | No           | Start playing as soon as the player is ready                 |
@@ -357,6 +386,10 @@ You don't need `Destroy()` with `<Vis3 />`: unmounting the component already doe
 | `events.OnEnded(fn)`      | The video reaches the end                       |
 | `events.OnTimeupdate(fn)` | The position changes; read `get.CurrentTime()`  |
 
+### `api.SetViewer({ id, name })`: name the viewer in a live's chat
+
+The chat writes under this name and asks none. Only the first valid call counts: it returns `true`, any later one `false`. For another viewer, rebuild the player with a new `key`.
+
 ### `api.DRMText(options)`: watermark
 
 | Option      | Example                       | Description                         |
@@ -374,14 +407,14 @@ You don't need `Destroy()` with `<Vis3 />`: unmounting the component already doe
 
 - **Unmounting** removes the player: it stops downloading and leaves nothing behind. No cleanup code is needed.
 - **Server-side rendering**: the server renders an empty `<div>`, and the player is built in the browser.
-- **Taken out of the page without unmounting** (its element is removed from the document and later put back): the player stops downloading while it is out and carries on when it comes back.
+- **Taken out of the page without unmounting** (its element is removed from the document and later put back): a video stops downloading while it is out and carries on when it comes back. A live goes on downloading: unmount it instead.
 
 
 ## Troubleshooting
 
 | Problem                                                    | Fix                                                                   |
 | ---------------------------------------------------------- | --------------------------------------------------------------------- |
-| Nothing shows up                                           | Check `domainName` (no `https://`, no trailing `/`) and `ID`          |
+| Nothing shows up                                           | Check `domainName` (no `https://`, no trailing `/`) and `ID`; for a live, add `live` |
 | Nothing shows up with `url`                                | The link was used already or has expired: get a new one for each build of the player. Pass `script.src`, not `script.tag` |
 | Next.js: *"useState only works in Client Components"*      | Use `<Vis3 />` in a file that starts with `'use client'`              |
 | Autoplay doesn't start                                     | The browser blocked it; it plays once the viewer clicks play         |

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 
-const Vis3 = ({ domainName, ID, url, autoplay, size, onLoad }) => {
+const Vis3 = ({ domainName, ID, live, url, autoplay, size, onLoad }) => {
   // Set after mount, not during render: a render-time id differs between the server HTML
   // and hydration, React keeps the server's, and the embed would never find its div.
   const [containerID, setContainerID] = useState('')
@@ -14,7 +14,8 @@ const Vis3 = ({ domainName, ID, url, autoplay, size, onLoad }) => {
 
   // A signed link from the API (often one-time) replaces the address built from domainName and ID.
   // The effect depends on this string alone, so a new domainName or ID does not reload a used link.
-  const embedURL = url || `https://${domainName || ''}/${ID || ''}/embed`
+  // A live is served under /live/.
+  const embedURL = url || `https://${domainName || ''}/${live ? 'live/' : ''}${ID || ''}/embed`
 
   useEffect(() => {
     if (!containerID) return
