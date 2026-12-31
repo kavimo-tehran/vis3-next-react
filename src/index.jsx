@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 
-const Vis3 = ({ domainName, ID, live, url, autoplay, size, onLoad }) => {
+const Vis3 = ({ domainName, ID, live, url, autoplay, mute, size, onLoad }) => {
   // Set after mount, not during render: a render-time id differs between the server HTML
   // and hydration, React keeps the server's, and the embed would never find its div.
   const [containerID, setContainerID] = useState('')
@@ -36,7 +36,7 @@ const Vis3 = ({ domainName, ID, live, url, autoplay, size, onLoad }) => {
 
     const script = document.createElement('script')
     script.async = true
-    const query = `container=${containerID}&callback=${callback}${autoplay ? '&autoplay=true' : ''}${size ? `&size=${size}` : ''}`
+    const query = `container=${containerID}&callback=${callback}${autoplay ? '&autoplay=true' : ''}${mute ? '&muted=true' : ''}${size ? `&size=${size}` : ''}`
     script.src = `${embedURL}${embedURL.includes('?') ? '&' : '?'}${query}`
     document.body.appendChild(script)
 
@@ -48,7 +48,7 @@ const Vis3 = ({ domainName, ID, live, url, autoplay, size, onLoad }) => {
       api.actions.Destroy?.()
       delete window[callback]
     }
-  }, [containerID, embedURL, autoplay, size])
+  }, [containerID, embedURL, autoplay, mute, size])
 
   return <div id={containerID}></div>
 }

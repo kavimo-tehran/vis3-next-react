@@ -102,6 +102,14 @@ export default function Home() {
 
 Browsers may block autoplay with sound until the viewer has interacted with the page.
 
+### Start muted
+
+```jsx
+<Vis3 domainName="stream.domain.com" ID="xxxxxxxxxxxx" autoplay={true} mute={true} />
+```
+
+The player starts without sound, and the viewer turns it on with the volume button. It works for a live too. The button has to be there: when the volume control, or all the controls, are off in the settings of the video or the live, `mute` has no effect.
+
 ### Live stream
 
 Add `live` when `ID` is the ID of a live:
@@ -275,10 +283,10 @@ export default function SecurePlayer({ videoID }) {
 }
 ```
 
-A one-time link builds the player once. The player is built when `<Vis3 />` mounts, and again whenever `url`, `autoplay` or `size` changes, and each build needs a link that has not been used yet:
+A one-time link builds the player once. The player is built when `<Vis3 />` mounts, and again whenever `url`, `autoplay`, `mute` or `size` changes, and each build needs a link that has not been used yet:
 
 - Fetch the link in the component that shows the player, as above, so that every mount gets its own. Don't keep it in a store or a cache, or render it into a page that is cached or built ahead of time: whoever comes next would get a used link.
-- To change `autoplay` or `size`, pass a new `url` with it.
+- To change `autoplay`, `mute` or `size`, pass a new `url` with it.
 - The link also expires (24 hours by default, set with `--expire-time-link`), so ask for it just before showing the player.
 
 ### Watermark (DRM text)
@@ -339,6 +347,7 @@ const handleLoad = (media) => {
 | `url`        | string   | No           | An embed address to load instead of the one built from `domainName` and `ID`, usually a signed link from the API (`script.src`). It may carry its own parameters, such as `drmtext_options`. See [One-time link from the API](#one-time-link-from-the-api) |
 | `onLoad`     | function | No           | Called once the player is ready, with the `media` object     |
 | `autoplay`   | boolean  | No           | Start playing as soon as the player is ready                 |
+| `mute`       | boolean  | No           | Start without sound. See [Start muted](#start-muted)         |
 | `size`       | string   | No           | A preset like `"portrait"` or a resolution like `"1280x720"` |
 
 
