@@ -2,7 +2,7 @@
 
 Put the Kavimo Vis3 video player in a React or Next.js app with a single component.
 
-- React 16, 17 and 18, and Next.js (App Router and Pages Router)
+- React 16, 17, 18 and 19, and Next.js (App Router and Pages Router)
 - Plays videos and live streams, with the live's chat
 - Safe with server-side rendering
 - Plays signed, one-time links from the Kavimo API
